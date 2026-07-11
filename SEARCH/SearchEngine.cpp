@@ -26,6 +26,7 @@ void SearchEngine::buildIndices() {
     // Also insert the complete product name for prefix autocomplete
     trie.insert(p.name, id);
   }
+  tfidf.buildTFIDF(db.getAllProducts());
 }
 
 vector<Product> SearchEngine::searchKeyword(const string &query, int k) {
@@ -36,7 +37,7 @@ vector<Product> SearchEngine::searchKeyword(const string &query, int k) {
   }
 
   vector<int> topIds =
-      ranker.getTopKResults(matchedIds, query, db.getAllProducts(), k);
+      tfidf.getTopKResults(matchedIds, query, db.getAllProducts(), k);
 
   vector<Product> results;
   for (int id : topIds) {
@@ -53,8 +54,8 @@ vector<Product> SearchEngine::searchAutocomplete(const string &prefix) {
   }
 
   const int DEFAULT_K = 10;
-  vector<int> topIds = ranker.getTopKResults(candidateIds, prefix,
-                                             db.getAllProducts(), DEFAULT_K);
+  vector<int> topIds = tfidf.getTopKResults(candidateIds, prefix,
+                                            db.getAllProducts(), DEFAULT_K);
 
   vector<Product> results;
   unordered_set<int> seen;
