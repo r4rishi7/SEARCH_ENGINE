@@ -14,7 +14,8 @@ string RANKER::toLower(string s) {
 
 vector<int> RANKER::getTopKResults(const vector<int> &matchedProducts,
                                    const string &query,
-                                   const unordered_map<int, Product> &products, int k) {
+                                   const unordered_map<int, Product> &products,
+                                   int k) {
   string q = toLower(query);
 
   vector<string> queryWords;
@@ -30,7 +31,8 @@ vector<int> RANKER::getTopKResults(const vector<int> &matchedProducts,
 
   for (int id : matchedProducts) {
     auto it = products.find(id);
-    if (it == products.end()) continue;
+    if (it == products.end())
+      continue;
     const Product &p = it->second;
 
     string name = toLower(p.name);
@@ -47,13 +49,16 @@ vector<int> RANKER::getTopKResults(const vector<int> &matchedProducts,
     string word;
 
     stringstream ns(name);
-    while (ns >> word) nameWords.insert(word);
+    while (ns >> word)
+      nameWords.insert(word);
 
     stringstream bs(brand);
-    while (bs >> word) brandWords.insert(word);
+    while (bs >> word)
+      brandWords.insert(word);
 
     stringstream cs(category);
-    while (cs >> word) categoryWords.insert(word);
+    while (cs >> word)
+      categoryWords.insert(word);
 
     // Score based on word matches across different fields
     for (const string &qw : queryWords) {
@@ -61,10 +66,10 @@ vector<int> RANKER::getTopKResults(const vector<int> &matchedProducts,
         score += 10; // High relevance for title matches
       }
       if (brandWords.find(qw) != brandWords.end()) {
-        score += 8;  // Good relevance for brand matches
+        score += 8; // Good relevance for brand matches
       }
       if (categoryWords.find(qw) != categoryWords.end()) {
-        score += 5;  // Moderate relevance for category matches
+        score += 5; // Moderate relevance for category matches
       }
     }
 
@@ -75,7 +80,7 @@ vector<int> RANKER::getTopKResults(const vector<int> &matchedProducts,
 
     pq.push({score, id});
 
-    if (pq.size() > k)
+    if (pq.size() > static_cast<size_t>(k))
       pq.pop();
   }
 

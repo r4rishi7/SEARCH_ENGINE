@@ -59,7 +59,9 @@ int main() {
     cout << "==========================" << endl;
     cout << "1. Keyword Search" << endl;
     cout << "2. Autocomplete" << endl;
-    cout << "3. Exit" << endl;
+    cout << "3. Boolean Search  (AND / OR / NOT)" << endl;
+    cout << "4. Phrase Search   (exact phrase)" << endl;
+    cout << "5. Exit" << endl;
     cout << "Select an option: ";
 
     int choice;
@@ -70,9 +72,12 @@ int main() {
       continue;
     }
 
-    if (choice == 3)
+    if (choice == 5)
       break;
 
+    // ------------------------------------------------------------------
+    // Option 1 — Keyword Search (unchanged)
+    // ------------------------------------------------------------------
     if (choice == 1) {
 
       cout << "Enter keyword(s): ";
@@ -80,9 +85,6 @@ int main() {
       cin.ignore();
       getline(cin, query);
 
-      // ===========================
-      // Benchmark Keyword Search
-      // ===========================
       auto searchStart = high_resolution_clock::now();
 
       vector<Product> results = engine.searchKeyword(query, 10);
@@ -104,15 +106,15 @@ int main() {
       cout << endl;
     }
 
+    // ------------------------------------------------------------------
+    // Option 2 — Autocomplete (unchanged)
+    // ------------------------------------------------------------------
     else if (choice == 2) {
 
       cout << "Enter prefix: ";
       string prefix;
       cin >> prefix;
 
-      // ===========================
-      // Benchmark Autocomplete
-      // ===========================
       auto autoStart = high_resolution_clock::now();
 
       vector<Product> results = engine.searchAutocomplete(prefix);
@@ -127,6 +129,84 @@ int main() {
         cout << "No results found." << endl;
       } else {
         cout << "--- Autocomplete Matches ---" << endl;
+        for (const auto &p : results)
+          displayProduct(p);
+      }
+
+      cout << endl;
+    }
+
+    // ------------------------------------------------------------------
+    // Option 3 — Boolean Search  (Feature 1)
+    // ------------------------------------------------------------------
+    // Supports: AND  OR  NOT  (case-insensitive operators)
+    // Examples:
+    //   apple AND iphone
+    //   gaming OR laptop
+    //   apple NOT macbook
+    //   wireless AND headphones AND sony
+    // ------------------------------------------------------------------
+    else if (choice == 3) {
+
+      cout << "Enter boolean query (e.g.  apple AND iphone): ";
+      string query;
+      cin.ignore();
+      getline(cin, query);
+
+      auto searchStart = high_resolution_clock::now();
+
+      vector<Product> results = engine.searchBoolean(query, 10);
+
+      auto searchEnd = high_resolution_clock::now();
+
+      cout << "\nBoolean search completed in "
+           << duration_cast<microseconds>(searchEnd - searchStart).count()
+           << " microseconds.\n\n";
+
+      if (results.empty()) {
+        cout << "No results found." << endl;
+      } else {
+        cout << "--- Boolean Search Results ---" << endl;
+        for (const auto &p : results)
+          displayProduct(p);
+      }
+
+      cout << endl;
+    }
+
+    // ------------------------------------------------------------------
+    // Option 4 — Phrase Search  (Feature 2)
+    // ------------------------------------------------------------------
+    // Matches only products whose title contains the exact consecutive
+    // phrase (positional index comparison, not substring matching).
+    // Surrounding quotes are optional.
+    // Examples:
+    //   wireless headphones
+    //   "gaming mouse"
+    //   apple iphone
+    // ------------------------------------------------------------------
+    else if (choice == 4) {
+
+      cout << "Enter exact phrase (quotes optional, e.g.  wireless "
+              "headphones): ";
+      string phrase;
+      cin.ignore();
+      getline(cin, phrase);
+
+      auto searchStart = high_resolution_clock::now();
+
+      vector<Product> results = engine.searchPhrase(phrase, 10);
+
+      auto searchEnd = high_resolution_clock::now();
+
+      cout << "\nPhrase search completed in "
+           << duration_cast<microseconds>(searchEnd - searchStart).count()
+           << " microseconds.\n\n";
+
+      if (results.empty()) {
+        cout << "No results found." << endl;
+      } else {
+        cout << "--- Phrase Search Results ---" << endl;
         for (const auto &p : results)
           displayProduct(p);
       }

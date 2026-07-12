@@ -14,6 +14,15 @@ void InvertedIndex::insert(const string &word, int productId) {
   index[word].push_back(productId);
 }
 
+void InvertedIndex::sortPostingLists() {
+  for (auto &entry : index) {
+    sort(entry.second.begin(), entry.second.end());
+
+    entry.second.erase(unique(entry.second.begin(), entry.second.end()),
+                       entry.second.end());
+  }
+}
+
 vector<int> InvertedIndex::search(string keyword) const {
   keyword = toLower(keyword);
 
@@ -46,7 +55,7 @@ vector<int> InvertedIndex::searchMultiple(string query) {
     return {};
 
   vector<int> ans = res[0];
-  for (int i = 1; i < res.size(); i++) {
+  for (size_t i = 1; i < res.size(); i++) {
     vector<int> temp;
 
     set_intersection(ans.begin(), ans.end(), res[i].begin(), res[i].end(),
